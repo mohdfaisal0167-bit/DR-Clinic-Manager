@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Patients{% endblock %}
+{% block body %}
+<header class="page-head"><div><h1>Patients</h1><p class="muted">{{ rows|length }} record(s)</p></div><a class="btn primary" href="{{ url_for('patient_new') }}">+ Register patient</a></header>
+<form class="filters" method="get">
+  <input name="q" value="{{ q }}" placeholder="Search name, phone, email or ID...">
+  <select name="type"><option value="">All diabetes types</option>{% for t in DIABETES %}<option {{ 'selected' if t == dtype }}>{{ t }}</option>{% endfor %}</select>
+  <select name="risk"><option value="">All risk levels</option><option value="high" {{ 'selected' if risk == 'high' }}>High-risk only</option><option value="never" {{ 'selected' if risk == 'never' }}>Never screened</option></select>
+  <button class="btn">Search</button>
+</form>
+<div class="card flush"><table>
+<tr><th>ID</th><th>Name</th><th>Age</th><th>Diabetes</th><th>Phone</th><th>Last screening</th><th>Status</th><th></th></tr>
+{% for r in rows %}<tr>
+  <td>#{{ r.id }}</td><td><a href="{{ url_for('patient_detail', pid=r.id) }}"><b>{{ r.name }}</b></a></td><td>{{ r.age }}</td><td>{{ r.diabetes_type }}</td><td>{{ r.phone }}</td>
+  <td>{{ r.last_visit or '-' }}</td>
+  <td>{% if r.severity %}<span class="badge {{ sev_class(r.severity) }}">{{ r.severity }}</span>{% else %}<span class="badge none">Not screened</span>{% endif %}</td>
+  <td class="right"><a class="btn sm" href="{{ url_for('screening_new', pid=r.id) }}">+ Screening</a> <a class="btn sm" href="{{ url_for('patient_edit', pid=r.id) }}">Edit</a></td>
+</tr>{% else %}<tr><td colspan="8" class="empty">No patients found.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Reports{% endblock %}
+{% block body %}
+<header class="page-head"><div><h1>Monthly report</h1><p class="muted">{{ rep.label }}</p></div>
+  <div class="actions"><form method="get" class="inline"><input type="month" name="month" value="{{ rep.ym }}" onchange="this.form.submit()"></form>
+  <a class="btn" href="{{ url_for('report_csv', month=rep.ym) }}">&#11015; CSV</a><a class="btn primary" href="{{ url_for('report_pdf', month=rep.ym) }}">&#11015; PDF</a></div></header>
+<section class="stats">{% for label, val in rep.summary[:4] %}<div class="stat {{ loop.cycle('teal','blue','red','amber') }}"><span>{{ label }}</span><b>{{ val }}</b></div>{% endfor %}</section>
+<section class="grid2">
+  <div class="card"><h3>All metrics</h3><table>{% for label, val in rep.summary %}<tr><td>{{ label }}</td><td class="right"><b>{{ val }}</b></td></tr>{% endfor %}</table></div>
+  <div class="card"><h3>Severity breakdown</h3>{% set mx = rep.dist.values()|max or 1 %}
+  {% for k, n in rep.dist.items() %}<div class="bar-row"><span>{{ k }}</span><div class="bar"><i class="{{ sev_class(k) }}" style="width: {{ (n / mx * 100)|round }}%"></i></div><b>{{ n }}</b></div>{% endfor %}</div>
+</section>
+<div class="card flush"><h3 class="pad">Screenings in {{ rep.label }}</h3><table><tr><th>Date</th><th>Patient</th><th>Age</th><th>Diabetes</th><th>Severity</th><th>Referral</th></tr>
+{% for r in rep.rows %}<tr><td>{{ r.visit_date }}</td><td>{{ r.name }}</td><td>{{ r.age }}</td><td>{{ r.diabetes_type }}</td><td><span class="badge {{ sev_class(r.dr_severity) }}">{{ r.dr_severity }}</span></td><td>{{ r.referral_status }}</td></tr>
+{% else %}<tr><td colspan="6" class="empty">No screenings in this month.</td></tr>{% endfor %}</table></div>
+{% endblock %}

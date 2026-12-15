@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}{{ p.name }}{% endblock %}
+{% block body %}
+<header class="page-head"><div><h1>{{ p.name }} <small class="muted">#{{ p.id }}</small></h1>
+  <p class="muted">{{ p.age }} y &middot; {{ p.gender }} &middot; {{ p.diabetes_type }} diabetes &middot; {{ p.phone }}{% if p.email %} &middot; {{ p.email }}{% endif %}</p></div>
+  <div class="actions"><a class="btn primary" href="{{ url_for('screening_new', pid=p.id) }}">+ Log screening</a><a class="btn" href="{{ url_for('patient_edit', pid=p.id) }}">Edit</a>
+  <form method="post" action="{{ url_for('patient_delete', pid=p.id) }}" data-confirm="Delete this patient and all their records?"><button class="btn danger">Delete</button></form></div></header>
+<section class="grid2">
+  <div class="card"><h3>Screening history</h3>
+  {% if visits %}<table><tr><th>Date</th><th>Severity</th><th>Referral</th><th>Doctor notes</th><th></th></tr>
+  {% for v in visits %}<tr><td>{{ v.visit_date }}</td><td><span class="badge {{ sev_class(v.dr_severity) }}">{{ v.dr_severity }}</span></td><td>{{ v.referral_status }}</td><td>{{ v.doctor_notes or '-' }}</td><td><a class="btn sm" href="{{ url_for('screening_edit', vid=v.id) }}">Edit</a></td></tr>{% endfor %}</table>
+  {% else %}<p class="empty">No screenings yet.</p>{% endif %}</div>
+  <div class="card"><h3>Reminders</h3>
+  {% if rems %}<table><tr><th>Due date</th><th>Status</th><th>Sent</th></tr>
+  {% for r in rems %}<tr><td>{{ r.due_date }}</td><td><span class="badge st-{{ r.status|lower }}">{{ r.status }}</span></td><td>{{ r.sent_at or '-' }}</td></tr>{% endfor %}</table>
+  {% else %}<p class="empty">Reminder is created automatically after the first screening.</p>{% endif %}</div>
+</section>
+{% endblock %}

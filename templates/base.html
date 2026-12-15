@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ clinic }}{% endblock %} - {{ clinic }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{{ 'auth' if not session.user else '' }}">
+{% if session.user %}
+<aside class="sidebar">
+  <div class="brand"><span class="logo">&#128065;</span><div><b>DR-Clinic</b><small>Manager</small></div></div>
+  <nav>
+    {% set items = [('dashboard','&#9638;','Dashboard'),('patients','&#128101;','Patients'),('screenings','&#129658;','Screenings'),('reminders','&#128276;','Reminders'),('report_page','&#128202;','Reports')] %}
+    {% for ep, ic, label in items %}
+    <a href="{{ url_for(ep) }}" class="{{ 'active' if endpoint == ep or (ep=='patients' and endpoint and endpoint.startswith('patient')) or (ep=='screenings' and endpoint and endpoint.startswith('screening')) }}"><span>{{ ic|safe }}</span>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <div class="user"><div class="avatar">{{ session.user.name[0] }}</div><div><b>{{ session.user.name }}</b><small>{{ session.user.role }}</small></div><a href="{{ url_for('logout') }}" title="Logout">&#9099;</a></div>
+</aside>
+{% endif %}
+<main class="{{ 'content' if session.user else '' }}">
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% block body %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body></html>

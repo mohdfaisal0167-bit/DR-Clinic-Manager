@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Screenings{% endblock %}
+{% block body %}
+<header class="page-head"><div><h1>Screening log</h1><p class="muted">{{ rows|length }} record(s)</p></div></header>
+<form class="filters" method="get">
+  <select name="severity"><option value="">All severities</option>{% for s in SEVERITIES %}<option {{ 'selected' if s == sev }}>{{ s }}</option>{% endfor %}</select>
+  <select name="referral"><option value="">All referral statuses</option>{% for r in REFERRALS %}<option {{ 'selected' if r == ref }}>{{ r }}</option>{% endfor %}</select>
+  <button class="btn">Filter</button>
+</form>
+<div class="card flush"><table><tr><th>Date</th><th>Patient</th><th>Severity</th><th>Referral</th><th>Doctor notes</th><th></th></tr>
+{% for v in rows %}<tr><td>{{ v.visit_date }}</td><td><a href="{{ url_for('patient_detail', pid=v.patient_id) }}">{{ v.name }}</a></td><td><span class="badge {{ sev_class(v.dr_severity) }}">{{ v.dr_severity }}</span></td><td>{{ v.referral_status }}</td><td>{{ v.doctor_notes or '-' }}</td><td><a class="btn sm" href="{{ url_for('screening_edit', vid=v.id) }}">Edit</a></td></tr>
+{% else %}<tr><td colspan="6" class="empty">No screenings found.</td></tr>{% endfor %}</table></div>
+{% endblock %}

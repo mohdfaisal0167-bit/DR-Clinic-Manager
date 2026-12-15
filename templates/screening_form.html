@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Screening{% endblock %}
+{% block body %}
+<header class="page-head"><div><h1>{{ 'Edit screening' if editing else 'Log screening' }}</h1><p class="muted">Patient: <a href="{{ url_for('patient_detail', pid=p.id) }}">{{ p.name }}</a> (#{{ p.id }})</p></div></header>
+{% if errors %}<div class="flash error"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" class="card form">
+  <label>Screening date *<input type="date" name="visit_date" max="{{ today }}" value="{{ f.get('visit_date','') }}" required></label>
+  <label>DR severity *<select name="dr_severity" id="sev" required><option value="">Select...</option>{% for s in SEVERITIES %}<option {{ 'selected' if f.get('dr_severity') == s }}>{{ s }}</option>{% endfor %}</select></label>
+  <label>Referral status<select name="referral_status" id="ref">{% for r in REFERRALS %}<option {{ 'selected' if f.get('referral_status') == r }}>{{ r }}</option>{% endfor %}</select></label>
+  <label class="wide">Doctor notes<textarea name="doctor_notes" rows="4" placeholder="Findings, advice, follow-up...">{{ f.get('doctor_notes') or '' }}</textarea></label>
+  <div class="form-actions"><button class="btn primary">{{ 'Save changes' if editing else 'Save screening' }}</button><a class="btn" href="{{ url_for('patient_detail', pid=p.id) }}">Cancel</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}{{ 'Edit' if editing else 'Register' }} patient{% endblock %}
+{% block body %}
+<header class="page-head"><h1>{{ 'Edit patient' if editing else 'Register new patient' }}</h1></header>
+{% if errors %}<div class="flash error"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" class="card form">
+  <label>Full name *<input name="name" value="{{ f.get('name','') }}" required></label>
+  <label>Age *<input name="age" type="number" min="0" max="120" value="{{ f.get('age','') }}" required></label>
+  <label>Gender<select name="gender">{% for g in ['Male','Female','Other'] %}<option {{ 'selected' if f.get('gender') == g }}>{{ g }}</option>{% endfor %}</select></label>
+  <label>Diabetes type *<select name="diabetes_type" required><option value="">Select...</option>{% for t in DIABETES %}<option {{ 'selected' if f.get('diabetes_type') == t }}>{{ t }}</option>{% endfor %}</select></label>
+  <label>Phone *<input name="phone" value="{{ f.get('phone','') }}" placeholder="9876543210" required></label>
+  <label>Email<input name="email" type="email" value="{{ f.get('email') or '' }}" placeholder="optional"></label>
+  <div class="form-actions"><button class="btn primary">{{ 'Save changes' if editing else 'Register patient' }}</button>
+  <a class="btn" href="{{ url_for('patient_detail', pid=pid) if editing else url_for('patients') }}">Cancel</a></div>
+</form>
+{% endblock %}
